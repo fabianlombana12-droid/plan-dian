@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
+<meta name="theme-color" content="#1b5e20"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Plan DIAN"/>
+<title>🌿 Plan Inspector II DIAN</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'DM Sans',system-ui,sans-serif;background:#f8fdf8;min-height:100vh;overscroll-behavior:none}
+:root{--g1:#1b5e20;--g2:#2e7d32;--g3:#43a047;--g4:#e8f5e9;--g5:#a5d6a7;--b1:#1565c0;--b2:#1976d2;--b3:#e3f2fd;--o1:#e65100;--o2:#ff7043;--o3:#fff3e0;--gold:#f9a825;--red:#e53935;--shadow:0 4px 20px rgba(0,0,0,0.08)}
+.app{max-width:500px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+
+/* HEADER */
+.header{background:linear-gradient(135deg,var(--g1),var(--g2),#388e3c);padding:16px 16px 12px;position:sticky;top:0;z-index:100}
+.header-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.header-title{color:#fff;font-size:18px;font-weight:700;font-family:'Fraunces',serif}
+.header-sub{color:var(--g5);font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:2px}
+.streak-badge{background:rgba(255,255,255,0.15);border-radius:12px;padding:6px 10px;text-align:center}
+.streak-num{color:#fff;font-weight:700;font-size:15px}
+.streak-label{color:var(--g5);font-size:9px;display:block}
+.progress-bar-wrap{margin-bottom:12px}
+.progress-meta{display:flex;justify-content:space-between;color:#c8e6c9;font-size:10px;margin-bottom:4px}
+.progress-track{background:rgba(255,255,255,0.2);border-radius:999px;height:7px}
+.progress-fill{background:linear-gradient(90deg,var(--g5),#69f0ae);border-radius:999px;height:7px;transition:width 0.5s}
+.tabs{display:flex;gap:4px}
+.tab-btn{flex:1;padding:6px 2px;border-radius:9px;border:none;cursor:pointer;font-size:10px;font-weight:600;transition:all 0.2s;font-family:'DM Sans',sans-serif}
+.tab-btn.active{background:rgba(255,255,255,0.95);color:var(--g1)}
+.tab-btn.inactive{background:rgba(255,255,255,0.12);color:#c8e6c9}
+
+/* CONTENT */
+.content{flex:1;padding:14px;padding-bottom:24px;overflow-y:auto}
+
+/* CARDS */
+.card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:12px}
+.card-header{padding:14px 16px 12px}
+.card-body{padding:12px 16px 14px}
+.card-title{color:#fff;font-size:16px;font-weight:700;font-family:'Fraunces',serif;line-height:1.3;margin-top:6px}
+.card-sub{color:rgba(255,255,255,0.8);font-size:12px;margin-top:3px}
+.card-meta{color:rgba(255,255,255,0.7);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px}
+.fase-badge{margin-top:7px;background:rgba(255,255,255,0.15);border-radius:7px;padding:3px 10px;display:inline-block;color:rgba(255,255,255,0.85);font-size:10px}
+
+/* BUTTONS */
+.btn{border:none;border-radius:11px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:700;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:7px}
+.btn-primary{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;width:100%;padding:11px;font-size:13px;margin-bottom:10px}
+.btn-blue{background:linear-gradient(135deg,var(--b1),var(--b2));color:#fff;width:100%;padding:12px;font-size:13px;margin-bottom:12px}
+.btn-check{background:rgba(255,255,255,0.18);border:none;border-radius:50px;padding:6px 14px;cursor:pointer;color:#fff;font-weight:700;font-size:11px;font-family:'DM Sans',sans-serif}
+.btn-check.done{background:rgba(255,255,255,0.95);color:var(--g1)}
+.btn-disabled{background:#e0e0e0;color:#999;cursor:default}
+.btn-outline{background:#f5f5f5;border:1px solid #e0e0e0;border-radius:10px;padding:9px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:10px;font-family:'DM Sans',sans-serif}
+.btn-next{background:linear-gradient(135deg,var(--b1),var(--b2));color:#fff;border:none;border-radius:9px;padding:9px;width:100%;font-weight:700;font-size:12px;cursor:pointer;margin-top:12px;font-family:'DM Sans',sans-serif}
+
+/* LESSON */
+.lesson-box{background:#f8fdf8;border-radius:12px;padding:13px;border:1px solid #c8e6c9;margin-top:10px}
+.lesson-label{color:var(--g1);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:7px}
+.lesson-content{font-size:13px;line-height:1.7;color:#222}
+.lesson-content h3{color:var(--g1);font-size:14px;margin:12px 0 4px;font-family:'Fraunces',serif}
+.lesson-content strong{color:var(--g1)}
+.lesson-content p{margin:3px 0}
+
+/* INFO BOXES */
+.info-box{border-radius:9px;padding:9px 11px;margin-top:10px}
+.info-box.yellow{background:#fffde7;border:1px solid #fff9c4}
+.info-box.green{background:var(--g4);border:1px solid var(--g5)}
+.info-box.blue{background:var(--b3);border:1px solid #90caf9}
+.info-box.red{background:#ffebee;border:1px solid #ffcdd2}
+.info-label{font-size:10px;font-weight:700}
+.info-text{font-size:11px;margin-top:2px;line-height:1.5;color:#555}
+
+/* VIDEO LINKS */
+.vid-link{display:flex;align-items:center;gap:9px;border-radius:9px;padding:9px 11px;text-decoration:none;margin-bottom:6px}
+.vid-link.yt{background:#fff9f9;border:1px solid #ffcdd2}
+.vid-link.cnsc{background:var(--b3);border:1px solid #90caf9}
+.vid-icon{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.vid-label{font-size:10px;margin-bottom:1px}
+.vid-title{font-size:11px;font-weight:600}
+
+/* CHAT */
+.chat-wrap{display:flex;flex-direction:column;height:calc(100vh - 220px)}
+.chat-context{border-radius:10px;padding:8px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.chat-context.blue{background:var(--b3);border:1px solid #90caf9}
+.chat-context.green{background:var(--g4);border:1px solid var(--g5)}
+.context-label{font-size:10px;font-weight:700;text-transform:uppercase}
+.context-sub{font-size:11px;color:#555;margin-top:1px}
+.mode-btn{border:none;border-radius:7px;padding:5px 9px;cursor:pointer;font-size:10px;font-weight:600;color:#fff;font-family:'DM Sans',sans-serif}
+.quick-wrap{margin-bottom:10px}
+.quick-label{font-size:10px;font-weight:700;color:#888;text-transform:uppercase;margin-bottom:5px}
+.quick-chips{display:flex;flex-wrap:wrap;gap:5px}
+.quick-chip{background:#f5f5f5;border:1px solid #e0e0e0;border-radius:20px;padding:5px 10px;cursor:pointer;font-size:11px;color:#444;font-family:'DM Sans',sans-serif;white-space:nowrap}
+.messages{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;margin-bottom:10px;padding-right:2px}
+.msg-wrap{display:flex;align-items:flex-end;gap:7px}
+.msg-wrap.user{justify-content:flex-end}
+.msg-avatar{width:28px;height:28px;border-radius:50%;background:var(--g1);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;margin-bottom:2px}
+.msg-bubble{max-width:82%;padding:10px 13px;font-size:13px;line-height:1.6;box-shadow:0 2px 8px rgba(0,0,0,0.08)}
+.msg-bubble.user{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;border-radius:16px 16px 4px 16px}
+.msg-bubble.bot{background:#fff;color:#222;border-radius:16px 16px 16px 4px}
+.msg-bubble.bot h3{color:var(--g1);font-size:13px;margin:8px 0 3px}
+.msg-bubble.bot strong{color:var(--g1)}
+.typing-dots{display:flex;gap:4px;padding:4px 0}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--g5);animation:bounce 0.8s infinite}
+.dot:nth-child(2){animation-delay:0.15s}
+.dot:nth-child(3){animation-delay:0.3s}
+.chat-input-wrap{display:flex;gap:8px;background:#fff;border-radius:14px;padding:8px 8px 8px 14px;box-shadow:0 2px 12px rgba(0,0,0,0.1);border:1px solid #e0e0e0}
+.chat-input{flex:1;border:none;outline:none;font-size:13px;background:transparent;color:#222;font-family:'DM Sans',sans-serif}
+.send-btn{background:linear-gradient(135deg,var(--g1),var(--g3));border:none;border-radius:10px;width:38px;height:38px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;color:#fff}
+.send-btn:disabled{background:#e0e0e0;cursor:default}
+
+/* PRACTICE */
+.score-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.score-card{background:#fff;border-radius:12px;padding:12px 8px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+.score-icon{font-size:18px}
+.score-val{font-size:20px;font-weight:700;font-family:'Fraunces',serif}
+.score-lbl{font-size:9px;color:#888;font-weight:600}
+.topic-selector{background:#fff;border-radius:14px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,0.06);margin-bottom:12px}
+.topic-label{font-size:11px;font-weight:700;color:#555;text-transform:uppercase;margin-bottom:10px}
+.topic-modes{display:flex;gap:7px;margin-bottom:10px}
+.topic-mode-btn{flex:1;padding:8px;border-radius:9px;cursor:pointer;font-weight:600;font-size:12px;font-family:'DM Sans',sans-serif;transition:all 0.2s}
+.topic-mode-btn.active{background:var(--g4);border:2px solid var(--g1);color:var(--g1)}
+.topic-mode-btn.inactive{background:#fff;border:2px solid #e0e0e0;color:#666}
+.topic-chips{display:flex;flex-wrap:wrap;gap:5px}
+.topic-chip{border-radius:20px;padding:5px 10px;cursor:pointer;font-size:11px;font-family:'DM Sans',sans-serif;transition:all 0.2s}
+.topic-chip.active{background:var(--g1);color:#fff;border:1px solid var(--g1)}
+.topic-chip.inactive{background:#f5f5f5;color:#444;border:1px solid #e0e0e0}
+.case-card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 3px 14px rgba(0,0,0,0.08);margin-bottom:12px}
+.case-label{font-size:11px;font-weight:700;color:var(--b1);text-transform:uppercase;margin-bottom:8px}
+.case-text{font-size:13px;line-height:1.7;color:#222;margin-bottom:14px}
+.case-text strong{color:var(--g1)}
+.options-list{display:flex;flex-direction:column;gap:8px}
+.option-btn{display:flex;align-items:flex-start;gap:10px;border-radius:11px;padding:11px 13px;cursor:pointer;text-align:left;transition:all 0.2s;width:100%;font-family:'DM Sans',sans-serif;font-size:13px;line-height:1.4}
+.option-btn:disabled{cursor:default}
+.option-key{min-width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.explain-box{margin-top:14px;border-radius:11px;padding:12px 14px}
+.explain-box.correct{background:var(--g4);border:1px solid var(--g5)}
+.explain-box.wrong{background:#fff8e1;border:1px solid #ffe082}
+.explain-label{font-size:11px;font-weight:700;text-transform:uppercase;margin-bottom:6px}
+
+/* PLAN */
+.fase-header{border-radius:11px;padding:9px 14px;margin-bottom:8px;font-family:'Fraunces',serif;font-size:14px;font-weight:700;color:#fff}
+.plan-item{border-radius:9px;padding:9px 11px;margin-bottom:5px;display:flex;align-items:center;gap:9px}
+.plan-emoji{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.plan-info{flex:1;min-width:0}
+.plan-day{font-size:9px;color:#888;font-weight:600}
+.plan-title{font-size:12px;font-weight:600;color:#212121;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plan-check{background:none;border-radius:50%;width:20px;height:20px;cursor:pointer;font-size:9px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+
+/* PROGRESS */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-bottom:14px}
+.stat-card{background:#fff;border-radius:12px;padding:12px 8px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+.map-card{background:#fff;border-radius:14px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,0.06);margin-bottom:12px}
+.map-title{font-size:12px;font-weight:700;color:var(--g1);margin-bottom:10px}
+.day-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.day-cell{aspect-ratio:1;border-radius:5px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:7px;font-weight:700;transition:transform 0.1s}
+.map-legend{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.legend-item{display:flex;align-items:center;gap:3px;font-size:9px;color:#666}
+.legend-dot{width:10px;height:10px;border-radius:3px}
+.phase-progress{background:#fff;border-radius:12px;padding:13px 15px;margin-bottom:9px;box-shadow:0 2px 6px rgba(0,0,0,0.05)}
+.phase-meta{display:flex;justify-content:space-between;margin-bottom:5px}
+.phase-name{font-size:12px;font-weight:700}
+.phase-count{font-size:11px;color:#666}
+.phase-track{background:#f5f5f5;border-radius:999px;height:6px}
+.phase-fill{border-radius:999px;height:6px;transition:width 0.5s}
+
+/* API KEY MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:#fff;border-radius:20px;padding:24px;max-width:400px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,0.3)}
+.modal-title{font-family:'Fraunces',serif;font-size:20px;color:var(--g1);margin-bottom:8px}
+.modal-text{font-size:13px;color:#555;line-height:1.6;margin-bottom:16px}
+.modal-input{width:100%;padding:11px 14px;border:2px solid #e0e0e0;border-radius:10px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;margin-bottom:12px}
+.modal-input:focus{border-color:var(--g1)}
+.modal-steps{background:var(--g4);border-radius:10px;padding:12px 14px;margin-bottom:16px}
+.modal-step{font-size:12px;color:var(--g1);margin-bottom:4px;line-height:1.5}
+.modal-link{color:var(--b1);text-decoration:none;font-weight:600}
+.btn-modal{width:100%;padding:12px;border-radius:11px;border:none;cursor:pointer;font-weight:700;font-size:14px;font-family:'DM Sans',sans-serif}
+.btn-modal.primary{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff}
+.btn-modal.skip{background:#f5f5f5;color:#666;margin-top:8px}
+.hidden{display:none}
+
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.spin{animation:spin 1s linear infinite;display:inline-block}
+</style>
+</head>
+<body>
+
+<!-- API KEY MODAL -->
+<div class="modal-overlay" id="apiModal">
+  <div class="modal">
+    <div class="modal-title">🔑 Conectar IA</div>
+    <div class="modal-text">Para usar el chat de dudas y los casos de práctica necesitas una API Key de Anthropic. Es gratuita para empezar.</div>
+    <div class="modal-steps">
+      <div class="modal-step">1. Ve a <a href="https://console.anthropic.com" target="_blank" class="modal-link">console.anthropic.com</a></div>
+      <div class="modal-step">2. Crea una cuenta gratuita</div>
+      <div class="modal-step">3. Ve a "API Keys" → "Create Key"</div>
+      <div class="modal-step">4. Copia y pega aquí tu clave</div>
+    </div>
+    <input class="modal-input" id="apiKeyInput" type="password" placeholder="sk-ant-api03-..." autocomplete="off"/>
+    <button class="btn-modal primary" onclick="saveApiKey()">✅ Guardar y continuar</button>
+    <button class="btn-modal skip" onclick="skipApiKey()">Continuar sin IA por ahora</button>
+  </div>
+</div>
+
+<div class="app">
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <div class="header-sub">Inspector II · DIAN Amazonia</div>
+        <div class="header-title">Mi Plan 90 días 🌿</div>
+      </div>
+      <div class="streak-badge">
+        <span>🔥</span><span class="streak-num" id="streakNum">0</span>
+        <span class="streak-label">racha</span>
+      </div>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-meta">
+        <span id="dayLabel">Día 1 de 90</span>
+        <span id="progressLabel">0 completados · 0%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('today')" id="tab-today">📅 Hoy</button>
+      <button class="tab-btn inactive" onclick="switchTab('chat')" id="tab-chat">💬 Dudas</button>
+      <button class="tab-btn inactive" onclick="switchTab('practice')" id="tab-practice">🧠 Práctica</button>
+      <button class="tab-btn inactive" onclick="switchTab('plan')" id="tab-plan">📋 Plan</button>
+      <button class="tab-btn inactive" onclick="switchTab('progress')" id="tab-progress">📊 Logros</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <div id="view-today"></div>
+    <div id="view-chat" class="hidden"></div>
+    <div id="view-practice" class="hidden"></div>
+    <div id="view-plan" class="hidden"></div>
+    <div id="view-progress" class="hidden"></div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════
+// DATOS: 90 DÍAS
+// ════════════════════════════════════════════════
+const PLAN=[
+{dia:1,fase:1,emoji:"🧭",tema:"Inducción al concurso",sub:"Etapas CNSC, convocatoria DIAN 2667, cronograma",min:20},
+{dia:2,fase:1,emoji:"🏛",tema:"Constitución: Derechos Fundamentales",sub:"Arts. 11-41 CP — 3 artículos hoy",min:20},
+{dia:3,fase:1,emoji:"🏛",tema:"Constitución: Principios del Estado",sub:"Arts. 1-10 CP — Estado Social de Derecho",min:20},
+{dia:4,fase:1,emoji:"🏛",tema:"Constitución: Estructura del Estado",sub:"Ramas del poder público, arts. 113-131 CP",min:15},
+{dia:5,fase:1,emoji:"📋",tema:"DIAN: Misión y estructura",sub:"Qué es la DIAN, funciones institucionales",min:20},
+{dia:6,fase:1,emoji:"🌿",tema:"DIAN en la Amazonia",sub:"Seccional Leticia, triple frontera, ZEF",min:20},
+{dia:7,fase:1,emoji:"🔄",tema:"Repaso Semana 1",sub:"Escribe 5 preguntas y respóndelas",min:15},
+{dia:8,fase:1,emoji:"⚖",tema:"Función Pública: Ley 909/2004",sub:"Principios: mérito, igualdad, eficiencia",min:20},
+{dia:9,fase:1,emoji:"⚖",tema:"Código Disciplinario: Ley 734/2002",sub:"Faltas, sanciones, principios del régimen",min:20},
+{dia:10,fase:1,emoji:"📜",tema:"Ley 1437: Título I — Principios",sub:"Principios del procedimiento administrativo",min:20},
+{dia:11,fase:1,emoji:"📜",tema:"Ley 1437: Título II — Peticiones",sub:"Derecho de petición, términos, silencio administrativo",min:20},
+{dia:12,fase:1,emoji:"📜",tema:"Ley 1437: Título III — Recursos",sub:"Actos administrativos, recursos caps. I y V-VIII",min:20},
+{dia:13,fase:1,emoji:"📞",tema:"Sistema PQRSF",sub:"Petición, queja, reclamo, sugerencia, felicitación",min:15},
+{dia:14,fase:1,emoji:"🔄",tema:"Repaso Semana 2",sub:"Mapa mental de Ley 1437",min:15},
+{dia:15,fase:1,emoji:"🏢",tema:"Código de Buen Gobierno DIAN",sub:"Principios, compromisos y directrices",min:20},
+{dia:16,fase:1,emoji:"🤝",tema:"Código de Integridad",sub:"5 valores: honestidad, respeto, compromiso",min:20},
+{dia:17,fase:1,emoji:"🧑‍💼",tema:"Comportamiento ético — casos",sub:"Dilemas éticos en la función pública",min:20},
+{dia:18,fase:1,emoji:"📂",tema:"Gestión Documental: Ley 594/2000",sub:"Ley de Archivos: principios, tablas de retención",min:20},
+{dia:19,fase:1,emoji:"📂",tema:"Ciclo vital del documento",sub:"Producción, trámite, organización, disposición",min:20},
+{dia:20,fase:1,emoji:"💻",tema:"Herramientas informáticas",sub:"Ofimática básica en contexto público",min:15},
+{dia:21,fase:1,emoji:"🔄",tema:"Repaso Semana 3",sub:"Simulacro 10 preguntas: gestión documental y ética",min:20},
+{dia:22,fase:1,emoji:"🔍",tema:"Ley de Transparencia 1712/2014",sub:"Acceso a información pública, sujetos obligados",min:20},
+{dia:23,fase:1,emoji:"👥",tema:"Servicio al ciudadano",sub:"Políticas estatales: CONPES 3785",min:20},
+{dia:24,fase:1,emoji:"📡",tema:"Comunicación efectiva",sub:"Comunicación asertiva, escucha activa",min:15},
+{dia:25,fase:1,emoji:"🤝",tema:"Trabajo en equipo",sub:"Competencia comportamental: colaboración, roles",min:15},
+{dia:26,fase:1,emoji:"🎯",tema:"Orientación al logro",sub:"Gestión por resultados en el sector público",min:15},
+{dia:27,fase:1,emoji:"🔄",tema:"Adaptabilidad",sub:"Gestión del cambio, flexibilidad",min:15},
+{dia:28,fase:1,emoji:"🌐",tema:"Actualidad DIAN",sub:"3 noticias: reforma tributaria, recaudo, contrabando",min:20},
+{dia:29,fase:1,emoji:"📊",tema:"Simulacro Fase 1",sub:"20 preguntas: Constitución, Ley 1437, ética",min:20},
+{dia:30,fase:1,emoji:"🗺",tema:"Autoevaluación Fase 1",sub:"¿Qué temas están flojos? Ajusta Fase 2",min:20},
+{dia:31,fase:2,emoji:"📐",tema:"MIPG: Introducción",sub:"Modelo Integrado de Planeación y Gestión — 7 dimensiones",min:20},
+{dia:32,fase:2,emoji:"📐",tema:"MIPG: Dimensiones 1 y 2",sub:"Talento Humano + Direccionamiento Estratégico",min:20},
+{dia:33,fase:2,emoji:"📐",tema:"MIPG: Dimensiones 3 y 4",sub:"Gestión con Valores + Gestión del Conocimiento",min:20},
+{dia:34,fase:2,emoji:"📐",tema:"MIPG: Dimensiones 5 y 6",sub:"Gestión de Riesgos + Evaluación de Resultados",min:20},
+{dia:35,fase:2,emoji:"📐",tema:"MIPG: Dimensión 7 — Control Interno",sub:"MECI, autoevaluación, rol del control interno",min:20},
+{dia:36,fase:2,emoji:"🔎",tema:"Control Interno: Ley 87/1993",sub:"Componentes del sistema de control interno",min:20},
+{dia:37,fase:2,emoji:"🔄",tema:"Repaso Semana 5 — MIPG",sub:"Dibuja las 7 dimensiones con descripción",min:15},
+{dia:38,fase:2,emoji:"🔍",tema:"Auditoría Interna",sub:"Tipos de auditoría, proceso, diferencia con control interno",min:20},
+{dia:39,fase:2,emoji:"⚠",tema:"Gestión del Riesgo: COSO ERM",sub:"Identificación, valoración, tratamiento de riesgos",min:20},
+{dia:40,fase:2,emoji:"⚠",tema:"Mapas de riesgo",sub:"Probabilidad × impacto, controles, riesgo residual",min:20},
+{dia:41,fase:2,emoji:"🏗",tema:"Gestión Organizacional",sub:"Procesos, procedimientos, flujogramas",min:20},
+{dia:42,fase:2,emoji:"📋",tema:"Planeación estratégica DIAN",sub:"PDI, POAI, planes de acción, indicadores",min:20},
+{dia:43,fase:2,emoji:"📊",tema:"Indicadores de gestión",sub:"Eficacia, eficiencia, efectividad, economía",min:15},
+{dia:44,fase:2,emoji:"🔄",tema:"Simulacro Semana 6",sub:"15 preguntas: MIPG, control interno, riesgo",min:20},
+{dia:45,fase:2,emoji:"🚫",tema:"Evasión tributaria",sub:"Definición, modalidades, normas del ET",min:20},
+{dia:46,fase:2,emoji:"🔀",tema:"Elusión tributaria",sub:"Diferencia evasión vs elusión, art. 869 ET",min:20},
+{dia:47,fase:2,emoji:"📦",tema:"Contrabando: Ley 1762/2015",sub:"Tipos, sanciones, decomiso, lavado de activos",min:20},
+{dia:48,fase:2,emoji:"🌿",tema:"Contrabando en la Amazonia",sub:"Frontera Colombia-Brasil-Perú, rutas, operativos",min:20},
+{dia:49,fase:2,emoji:"🛃",tema:"Estatuto Aduanero D.1165/2019",sub:"Declaración, aforo, modalidades aduaneras",min:20},
+{dia:50,fase:2,emoji:"🛃",tema:"Zonas Francas y ZEF",sub:"Zona Especial Fronteriza Amazonia, regímenes",min:20},
+{dia:51,fase:2,emoji:"🔄",tema:"Repaso Semana 7",sub:"10 términos de aduanas y contrabando",min:15},
+{dia:52,fase:2,emoji:"💰",tema:"Fiscalización DIAN",sub:"Proceso: etapas, actos de investigación, plazos",min:20},
+{dia:53,fase:2,emoji:"📑",tema:"Contratación: Ley 80/1993",sub:"Modalidades: licitación, selección abreviada",min:20},
+{dia:54,fase:2,emoji:"📑",tema:"Proceso contractual",sub:"Planeación, selección, ejecución, liquidación",min:20},
+{dia:55,fase:2,emoji:"🌍",tema:"Cooperación internacional DIAN",sub:"Convenios CAN, OMA, CIAT",min:15},
+{dia:56,fase:2,emoji:"📊",tema:"Análisis sectorial y económico",sub:"PIB, inflación, balanza comercial",min:20},
+{dia:57,fase:2,emoji:"🌿",tema:"Economía del Amazonas",sub:"Turismo, biodiversidad, minería, pesca",min:20},
+{dia:58,fase:2,emoji:"🔄",tema:"Simulacro Semana 8",sub:"20 preguntas: evasión, contrabando, contratación",min:20},
+{dia:59,fase:2,emoji:"📰",tema:"Actualidad tributaria",sub:"3 noticias: recaudo, reformas, Amazonia",min:20},
+{dia:60,fase:2,emoji:"🗺",tema:"Autoevaluación Fase 2",sub:"¿Cuáles temas de Fase 2 están flojos?",min:20},
+{dia:61,fase:3,emoji:"🧠",tema:"Juicio situacional CNSC",sub:"Metodología: qué son, cómo funciona, ejemplos",min:20},
+{dia:62,fase:3,emoji:"🧠",tema:"Práctica juicio situacional 1",sub:"5 casos de dilemas éticos con opciones A-D",min:20},
+{dia:63,fase:3,emoji:"🧠",tema:"Práctica juicio situacional 2",sub:"5 casos de gestión pública — mejor respuesta",min:20},
+{dia:64,fase:3,emoji:"📝",tema:"Valoración de antecedentes",sub:"Puntaje: experiencia, estudios, postgrados, cursos",min:20},
+{dia:65,fase:3,emoji:"🎓",tema:"Certificación de experiencia",sub:"¿Tienes postgrado? Cómo certificar correctamente",min:20},
+{dia:66,fase:3,emoji:"📌",tema:"Repaso Constitución",sub:"Derechos fundamentales: tarjetas mentales",min:15},
+{dia:67,fase:3,emoji:"🔄",tema:"Simulacro Semana 9",sub:"30 preguntas funcionales nivel profesional",min:20},
+{dia:68,fase:3,emoji:"📜",tema:"Repaso Ley 1437",sub:"Recursos, actos, plazos — los más evaluados",min:20},
+{dia:69,fase:3,emoji:"🔁",tema:"Repaso MIPG",sub:"7 dimensiones con preguntas de opción múltiple",min:20},
+{dia:70,fase:3,emoji:"⚠",tema:"Repaso gestión del riesgo",sub:"Ciclo: identificar → valorar → tratar → monitorear",min:15},
+{dia:71,fase:3,emoji:"📦",tema:"Repaso contrabando Amazonia",sub:"Casos reales Leticia: decomiso, rutas fluviales",min:20},
+{dia:72,fase:3,emoji:"💻",tema:"Simulacro comportamental 1",sub:"20 preguntas: trabajo en equipo, adaptabilidad",min:20},
+{dia:73,fase:3,emoji:"💻",tema:"Simulacro comportamental 2",sub:"20 preguntas: orientación al logro, comunicación",min:20},
+{dia:74,fase:3,emoji:"🌐",tema:"Noticias y actualidad",sub:"3 noticias DIAN + 1 Amazonia + 1 tributaria",min:20},
+{dia:75,fase:3,emoji:"📊",tema:"Simulacro integral 1",sub:"40 preguntas funcionales + comportamentales",min:20},
+{dia:76,fase:3,emoji:"🔍",tema:"Análisis de errores",sub:"Revisa qué fallaste — estudia solo esos temas",min:20},
+{dia:77,fase:3,emoji:"📜",tema:"Estatuto Tributario básico",sub:"Renta, IVA, GMF — base conceptual Inspector",min:20},
+{dia:78,fase:3,emoji:"🏛",tema:"Estructura DIAN",sub:"Organigrama: direcciones, subdirecciones",min:15},
+{dia:79,fase:3,emoji:"🌿",tema:"DIAN Leticia — contexto",sub:"Control aduanero fluvial, aeropuerto, evasión",min:20},
+{dia:80,fase:3,emoji:"📑",tema:"Ciclo de proyectos",sub:"Formulación, implementación, seguimiento, MGA",min:20},
+{dia:81,fase:3,emoji:"🔄",tema:"Repaso global rápido",sub:"Lee todos tus apuntes — solo repasar",min:20},
+{dia:82,fase:3,emoji:"📊",tema:"Simulacro integral 2",sub:"50 preguntas completas — 60 minutos máximo",min:20},
+{dia:83,fase:3,emoji:"🔍",tema:"Análisis final de errores",sub:"Tus 3 temas más débiles — solo esos hoy",min:20},
+{dia:84,fase:3,emoji:"💬",tema:"Antecedentes — logística",sub:"Documentos, plazos, certificaciones correctas",min:20},
+{dia:85,fase:3,emoji:"🧘",tema:"Gestión del tiempo en examen",sub:"Eliminar opciones, marcar y volver",min:15},
+{dia:86,fase:3,emoji:"📰",tema:"Actualidad final",sub:"Últimas noticias DIAN, Amazonia, normativa",min:20},
+{dia:87,fase:3,emoji:"🔁",tema:"Repaso Ley 1437 — final",sub:"Los 5 artículos más evaluados — solo esos",min:15},
+{dia:88,fase:3,emoji:"🔁",tema:"Repaso MIPG — final",sub:"Control Interno y Evaluación — más evaluadas",min:15},
+{dia:89,fase:3,emoji:"🎯",tema:"Ensayo final",sub:"60 preguntas funcionales + comportamentales, 75 min",min:20},
+{dia:90,fase:3,emoji:"✅",tema:"¡Día 90 — Lo lograste!",sub:"Revisa tu progreso. Celebra. Sigue si no hay fecha.",min:15},
+];
+
+const FC={1:"#2e7d32",2:"#e65100",3:"#1565c0"};
+const FB={1:"#e8f5e9",2:"#fff3e0",3:"#e3f2fd"};
+const FL={1:"🌱 Fase 1: Fundamentos",2:"🌿 Fase 2: Competencias DIAN",3:"🎯 Fase 3: Práctica Intensiva"};
+
+// ════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════
+let state={
+  completed:{},
+  startDate:null,
+  apiKey:"",
+  hasKey:false,
+  chatMessages:[],
+  chatLoading:false,
+  chatFreeMode:true,
+  practiceScore:{correct:0,total:0},
+  practiceCase:null,
+  practiceSelected:null,
+  practiceTopicMode:"today",
+  practiceTopic:"",
+  practiceLoading:false,
+  showVids:false,
+  lessonText:"",
+  lessonLoading:false,
+  currentTab:"today"
+};
+
+function save(){localStorage.setItem("dian-state",JSON.stringify({completed:state.completed,startDate:state.startDate,apiKey:state.apiKey,hasKey:state.hasKey,score:state.practiceScore}))}
+function load(){
+  try{
+    const s=localStorage.getItem("dian-state");
+    if(s){const p=JSON.parse(s);state.completed=p.completed||{};state.startDate=p.startDate;state.apiKey=p.apiKey||"";state.hasKey=p.hasKey||false;state.practiceScore=p.score||{correct:0,total:0};}
+  }catch{}
+  if(!state.startDate){state.startDate=new Date().toISOString();save();}
+}
+
+function todayNum(){return Math.min(Math.floor((Date.now()-new Date(state.startDate))/86400000)+1,90);}
+function todayLesson(){return PLAN.find(d=>d.dia===todayNum())||PLAN[0];}
+function doneCount(){return Object.keys(state.completed).length;}
+function pct(){return Math.round(doneCount()/90*100);}
+function streak(){let s=0;for(let i=todayNum();i>=1;i--){if(state.completed[i])s++;else break;}return s;}
+
+// ════════════════════════════════════════════════
+// API
+// ════════════════════════════════════════════════
+async function callAI(messages,system){
+  if(!state.hasKey||!state.apiKey) throw new Error("No API key");
+  try{
+    const r=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "x-api-key":state.apiKey.trim(),
+        "anthropic-version":"2023-06-01",
+        "anthropic-dangerous-direct-browser-access":"true"
+      },
+      body:JSON.stringify({model:"claude-3-haiku-20240307",max_tokens:800,system,messages})
+    });
+    const d=await r.json();
+    if(d.error){
+      if(d.error.type==="authentication_error") throw new Error("KEY_INVALID");
+      throw new Error(d.error.message||"Error API");
+    }
+    return d.content?.map(b=>b.text||"").join("")||"Sin respuesta.";
+  }catch(e){
+    if(e.message==="KEY_INVALID") throw new Error("KEY_INVALID");
+    if(e.name==="TypeError") throw new Error("CORS");
+    throw e;
+  }
+}
+
+// ════════════════════════════════════════════════
+// MARKDOWN
+// ════════════════════════════════════════════════
+function md(text){
+  return text.split("\n").map(line=>{
+    if(!line.trim()) return "<div style='height:5px'></div>";
+    if(line.startsWith("## ")) return `<h3>${line.replace("## ","").trim()}</h3>`;
+    return "<p>"+line.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>")+"</p>";
+  }).join("");
+}
+
+// ════════════════════════════════════════════════
+// HEADER UPDATE
+// ════════════════════════════════════════════════
+function updateHeader(){
+  const tn=todayNum(), dc=doneCount(), p=pct(), s=streak();
+  document.getElementById("dayLabel").textContent=`Día ${tn} de 90`;
+  document.getElementById("progressLabel").textContent=`${dc} completados · ${p}%`;
+  document.getElementById("progressFill").style.width=p+"%";
+  document.getElementById("streakNum").textContent=s;
+}
+
+// ════════════════════════════════════════════════
+// TABS
+// ════════════════════════════════════════════════
+function switchTab(tab){
+  state.currentTab=tab;
+  ["today","chat","practice","plan","progress"].forEach(t=>{
+    document.getElementById("view-"+t).classList.toggle("hidden",t!==tab);
+    document.getElementById("tab-"+t).className="tab-btn "+(t===tab?"active":"inactive");
+  });
+  if(tab==="today") renderToday();
+  if(tab==="chat") renderChat();
+  if(tab==="practice") renderPractice();
+  if(tab==="plan") renderPlan();
+  if(tab==="progress") renderProgress();
+}
+
+// ════════════════════════════════════════════════
+// TODAY
+// ════════════════════════════════════════════════
+function renderToday(){
+  const d=todayLesson();
+  const col=FC[d.fase];
+  const grad=d.fase===1?"#43a047":d.fase===2?"#ff7043":"#1976d2";
+  const done=state.completed[d.dia];
+  document.getElementById("view-today").innerHTML=`
+<div class="card">
+  <div class="card-header" style="background:linear-gradient(135deg,${col},${grad})">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div>
+        <div class="card-meta">📅 Lección de hoy · ${d.min} min</div>
+        <div style="font-size:20px;margin-top:3px">${d.emoji}</div>
+      </div>
+      <button class="btn-check ${done?"done":""}" onclick="toggleDay(${d.dia})">${done?"✅ Listo":"Marcar ✓"}</button>
+    </div>
+    <div class="card-title">${d.tema}</div>
+    <div class="card-sub">${d.sub}</div>
+    <div class="fase-badge">${FL[d.fase]}</div>
+  </div>
+  <div class="card-body">
+    <button class="btn btn-primary" onclick="genLesson()" id="lessonBtn">🤖 Generar mini-lección con IA</button>
+    <div id="lessonBox" style="display:${state.lessonText?"block":"none"}">
+      <div class="lesson-box">
+        <div class="lesson-label">📖 Tu lección de hoy</div>
+        <div class="lesson-content" id="lessonContent">${md(state.lessonText)}</div>
+      </div>
+    </div>
+    <button class="btn-outline" onclick="toggleVids()">
+      <span style="font-size:12px;font-weight:600;color:#555">📺 Videos de apoyo</span>
+      <span style="color:#888;font-size:11px" id="vidArrow">▼</span>
+    </button>
+    <div id="vidsBox" style="display:${state.showVids?"flex":"none"};flex-direction:column;gap:7px;margin-top:8px">
+      <a class="vid-link yt" href="https://www.youtube.com/results?search_query=${encodeURIComponent(d.tema+" DIAN Colombia concurso méritos")}" target="_blank">
+        <div class="vid-icon" style="background:#ff1744"><span style="color:#fff">▶</span></div>
+        <div><div class="vid-label" style="color:#888">YouTube</div><div class="vid-title" style="color:#c62828">${d.tema} DIAN Colombia</div></div>
+      </a>
+      <a class="vid-link yt" href="https://www.youtube.com/results?search_query=${encodeURIComponent(d.sub.split(",")[0]+" función pública Colombia")}" target="_blank">
+        <div class="vid-icon" style="background:#ff1744"><span style="color:#fff">▶</span></div>
+        <div><div class="vid-label" style="color:#888">YouTube</div><div class="vid-title" style="color:#c62828">${d.sub.split(",")[0]}</div></div>
+      </a>
+      <a class="vid-link cnsc" href="https://convocatoriacnsc.com" target="_blank">
+        <div class="vid-icon" style="background:#1565c0"><span style="color:#fff">📝</span></div>
+        <div><div class="vid-label" style="color:#1565c0">Simulacros gratis</div><div class="vid-title" style="color:#0d47a1">convocatoriacnsc.com</div></div>
+      </a>
+    </div>
+    <div class="info-box yellow" style="margin-top:10px">
+      <div class="info-label" style="color:#f57f17">⏰ Tip recordatorio</div>
+      <div class="info-text">Pon una alarma de ${d.min} min: "${d.emoji} ${d.tema}". ¡La constancia gana el concurso!</div>
+    </div>
+  </div>
+</div>`;
+}
+
+function toggleVids(){
+  state.showVids=!state.showVids;
+  document.getElementById("vidsBox").style.display=state.showVids?"flex":"none";
+  document.getElementById("vidArrow").textContent=state.showVids?"▲":"▼";
+}
+
+function toggleDay(n){
+  if(state.completed[n]) delete state.completed[n]; else state.completed[n]=true;
+  save(); updateHeader(); renderToday();
+}
+
+async function genLesson(){
+  if(!state.hasKey){showNeedKey();return;}
+  const d=todayLesson();
+  state.lessonLoading=true; state.lessonText="";
+  const btn=document.getElementById("lessonBtn");
+  btn.innerHTML='<span class="spin">⏳</span> Generando lección...';
+  btn.disabled=true; btn.className="btn btn-disabled";
+  try{
+    state.lessonText=await callAI(
+      [{role:"user",content:`Micro-lección 15 min sobre: ${d.tema} — ${d.sub}. Para Inspector II DIAN Amazonia (Leticia). Incluye: ## Idea central, ## Lo esencial (3 puntos clave), ## Pregunta tipo CNSC (caso A,B,C,D con respuesta y explicación), ## Frase para recordar. Máx 350 palabras.`}],
+      "Eres tutor experto en concursos de mérito DIAN Colombia. Explica de forma clara y directa. Usa ejemplos del contexto amazónico."
+    );
+    document.getElementById("lessonBox").style.display="block";
+    document.getElementById("lessonContent").innerHTML=md(state.lessonText);
+  }catch(e){
+    if(e.message==="No API key") showNeedKey();
+    else document.getElementById("lessonBox").innerHTML='<div class="info-box red"><div class="info-label" style="color:#c62828">❌ Error de conexión</div><div class="info-text">Verifica tu API key en ⚙️ configuración</div></div>';
+  }
+  btn.innerHTML='🤖 Generar mini-lección con IA'; btn.disabled=false; btn.className="btn btn-primary";
+}
+
+// ════════════════════════════════════════════════
+// CHAT
+// ════════════════════════════════════════════════
+const QUICK_Q=[
+  "Explícame el tema de hoy con un ejemplo de Leticia",
+  "¿Diferencia entre evasión y elusión?",
+  "Dame un caso hipotético de contrabando en Amazonia",
+  "¿Artículos Ley 1437 más evaluados?",
+  "Explícame las 7 dimensiones del MIPG fácil",
+  "¿Cómo funciona el juicio situacional CNSC?",
+];
+
+const CHAT_SYSTEM=()=>{const d=todayLesson();return`Eres tutor experto y cercano para el cargo Inspector II DIAN Amazonia (Leticia), concurso CNSC 2667. Tema de hoy: ${d.tema} — ${d.sub}. Explica con lenguaje sencillo, máx 250 palabras, usa ejemplos amazónicos (frontera Leticia-Tabatinga, control fluvial, triple frontera). Usa viñetas para listas.`;};
+
+function renderChat(){
+  if(state.chatMessages.length===0){
+    const d=todayLesson();
+    state.chatMessages=[{role:"assistant",text:`¡Hola! 👋 Soy tu tutor personal para el concurso Inspector II DIAN Amazonia.\n\nHoy estamos en el **Día ${d.dia}: ${d.tema}**.\n\nPuedes preguntarme cualquier cosa sobre el concurso, las normas, casos hipotéticos o dudas del tema de hoy. ¿Por dónde empezamos? 🎯`}];
+  }
+  const ctx=state.chatFreeMode;
+  document.getElementById("view-chat").innerHTML=`
+<div class="chat-wrap">
+  <div class="chat-context ${ctx?"blue":"green"}">
+    <div>
+      <div class="context-label" style="color:${ctx?"var(--b1)":"var(--g1)"}">${ctx?"💬 Modo libre — cualquier tema DIAN":"📅 Contexto: Día "+todayLesson().dia}</div>
+      <div class="context-sub">${ctx?"Pregunta lo que quieras sobre el concurso":todayLesson().tema}</div>
+    </div>
+    <button class="mode-btn" style="background:${ctx?"var(--b1)":"var(--g1)"}" onclick="toggleChatMode()">${ctx?"📅 Tema hoy":"💬 Libre"}</button>
+  </div>
+  <div class="quick-wrap">
+    <div class="quick-label">⚡ Preguntas rápidas</div>
+    <div class="quick-chips">${QUICK_Q.map((q,i)=>`<button class="quick-chip" onclick="setInput(${i})">${q.length>35?q.slice(0,35)+"…":q}</button>`).join("")}</div>
+  </div>
+  <div class="messages" id="chatMessages">${renderMessages()}</div>
+  <div class="chat-input-wrap">
+    <input class="chat-input" id="chatInput" placeholder="Pregunta lo que quieras..." onkeydown="if(event.key==='Enter')sendChat()"/>
+    <button class="send-btn" onclick="sendChat()" ${state.chatLoading?"disabled":""}>➤</button>
+  </div>
+</div>`;
+  scrollChat();
+}
+
+function renderMessages(){
+  return state.chatMessages.map(m=>`
+<div class="msg-wrap ${m.role==="user"?"user":""}">
+  ${m.role==="assistant"?'<div class="msg-avatar">🌿</div>':""}
+  <div class="msg-bubble ${m.role==="user"?"user":"bot"}">
+    ${m.role==="user"?`<p style="margin:0;font-size:13px">${m.text}</p>`:`<div class="lesson-content" style="font-size:13px">${md(m.text)}</div>`}
+  </div>
+</div>`).join("")+(state.chatLoading?`<div class="msg-wrap"><div class="msg-avatar">🌿</div><div class="msg-bubble bot"><div class="typing-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div></div>`:"");
+}
+
+function scrollChat(){setTimeout(()=>{const el=document.getElementById("chatMessages");if(el)el.scrollTop=el.scrollHeight;},50);}
+function toggleChatMode(){state.chatFreeMode=!state.chatFreeMode;renderChat();}
+function setInput(i){const el=document.getElementById("chatInput");if(el)el.value=QUICK_Q[i];}
+
+async function sendChat(){
+  if(!state.hasKey){showNeedKey();return;}
+  const input=document.getElementById("chatInput");
+  const text=input?.value?.trim();
+  if(!text||state.chatLoading) return;
+  input.value="";
+  state.chatMessages.push({role:"user",text});
+  state.chatLoading=true;
+  document.getElementById("chatMessages").innerHTML=renderMessages();
+  scrollChat();
+  try{
+    const apiMsgs=state.chatMessages.map(m=>({role:m.role==="assistant"?"assistant":"user",content:m.text}));
+    const reply=await callAI(apiMsgs,CHAT_SYSTEM());
+    state.chatMessages.push({role:"assistant",text:reply});
+  }catch(e){
+    if(e.message==="No API key") showNeedKey();
+    else state.chatMessages.push({role:"assistant",text:"❌ Error de conexión. Verifica tu API key."});
+  }
+  state.chatLoading=false;
+  document.getElementById("chatMessages").innerHTML=renderMessages();
+  scrollChat();
+}
+
+// ════════════════════════════════════════════════
+// PRACTICE
+// ════════════════════════════════════════════════
+const TOPICS=["Ley 1437 — Procedimiento Administrativo","MIPG — 7 dimensiones","Control Interno y Auditoría","Gestión del Riesgo","Evasión y Elusión tributaria","Contrabando y aduanas","Ética pública y Código de Integridad","Gestión Documental","Servicio al ciudadano y PQRSF","Contratación estatal","Constitución Política","DIAN Amazonia — contexto fronterizo"];
+
+function renderPractice(){
+  const s=state.practiceScore;
+  const acc=s.total?Math.round(s.correct/s.total*100):0;
+  const d=todayLesson();
+  const tm=state.practiceTopicMode;
+  const ct=state.practiceTopic||TOPICS[0];
+
+  let caseHtml="";
+  if(state.practiceCase){
+    const c=state.practiceCase;
+    const optHtml=c.options.map(o=>{
+      let bg="#f9f9f9",border="#e0e0e0",color="#333",keyBg="#888";
+      if(state.practiceSelected){
+        if(o.key===c.correct){bg="#e8f5e9";border="#43a047";color="#1b5e20";keyBg="#43a047";}
+        else if(o.key===state.practiceSelected){bg="#ffebee";border="#e53935";color="#b71c1c";keyBg="#e53935";}
+        else{bg="#f5f5f5";color="#999";}
+      }
+      const label=state.practiceSelected&&o.key===c.correct?"✓":state.practiceSelected&&o.key===state.practiceSelected&&o.key!==c.correct?"✗":o.key;
+      return `<button class="option-btn" style="background:${bg};border:2px solid ${border}" onclick="selectOption('${o.key}')" ${state.practiceSelected?"disabled":""}>
+        <div class="option-key" style="background:${keyBg}">${label}</div>
+        <span style="color:${color}">${o.text}</span>
+      </button>`;
+    }).join("");
+
+    const explainHtml=state.practiceSelected?`
+<div class="explain-box ${state.practiceSelected===c.correct?"correct":"wrong"}">
+  <div class="explain-label" style="color:${state.practiceSelected===c.correct?"var(--g1)":"#f57f17"}">${state.practiceSelected===c.correct?"✅ ¡Correcto! Aquí el por qué:":"💡 Esta era la correcta — aquí el por qué:"}</div>
+  <p style="font-size:13px;line-height:1.6;color:#333">${c.explanation}</p>
+  <button class="btn-next" onclick="genCase()">🔄 Siguiente caso</button>
+</div>`:"";
+
+    caseHtml=`<div class="case-card">
+  <div class="case-label">📋 Caso situacional</div>
+  <div class="case-text">${md(c.text)}</div>
+  <div class="options-list">${optHtml}</div>
+  ${explainHtml}
+</div>`;
+  }
+
+  document.getElementById("view-practice").innerHTML=`
+<div class="score-grid">
+  <div class="score-card"><div class="score-icon">✅</div><div class="score-val" style="color:var(--g1)">${s.correct}</div><div class="score-lbl">Correctas</div></div>
+  <div class="score-card"><div class="score-icon">📝</div><div class="score-val" style="color:var(--b1)">${s.total}</div><div class="score-lbl">Intentos</div></div>
+  <div class="score-card"><div class="score-icon">🎯</div><div class="score-val" style="color:var(--o1)">${s.total?acc+"%":"-"}</div><div class="score-lbl">Acierto</div></div>
+</div>
+<div class="topic-selector">
+  <div class="topic-label">🎯 Tema de práctica</div>
+  <div class="topic-modes">
+    <button class="topic-mode-btn ${tm==="today"?"active":"inactive"}" onclick="setTopicMode('today')">📅 Tema de hoy</button>
+    <button class="topic-mode-btn ${tm==="custom"?"active":"inactive"}" onclick="setTopicMode('custom')">📋 Elegir tema</button>
+  </div>
+  ${tm==="today"?`<div class="info-box green"><div class="info-label" style="color:var(--g1)">TEMA ACTIVO</div><div class="info-text" style="color:var(--g1);font-weight:600">${d.emoji} ${d.tema}</div></div>`
+  :`<div class="topic-chips">${TOPICS.map(t=>`<button class="topic-chip ${ct===t?"active":"inactive"}" onclick="setTopic('${t.replace(/'/g,"\\'")}'">${t}</button>`).join("")}</div>`}
+</div>
+<button class="btn btn-blue" onclick="genCase()" id="caseBtn">🧠 Generar caso hipotético tipo CNSC</button>
+${caseHtml}`;
+}
+
+function setTopicMode(m){state.practiceTopicMode=m;renderPractice();}
+function setTopic(t){state.practiceTopic=t;renderPractice();}
+
+function selectOption(key){
+  if(state.practiceSelected) return;
+  state.practiceSelected=key;
+  if(key===state.practiceCase.correct) state.practiceScore.correct++;
+  state.practiceScore.total++;
+  save(); renderPractice();
+}
+
+async function genCase(){
+  if(!state.hasKey){showNeedKey();return;}
+  state.practiceCase=null; state.practiceSelected=null;
+  const d=todayLesson();
+  const tema=state.practiceTopicMode==="today"?`${d.tema} — ${d.sub}`:state.practiceTopic||TOPICS[0];
+  state.practiceLoading=true;
+  const btn=document.getElementById("caseBtn");
+  if(btn){btn.innerHTML='<span class="spin">⏳</span> Generando caso...';btn.disabled=true;btn.className="btn btn-disabled";}
+  try{
+    const raw=await callAI(
+      [{role:"user",content:`Crea una pregunta de JUICIO SITUACIONAL estilo CNSC Colombia sobre: "${tema}". Para Inspector II DIAN seccional Amazonia (Leticia). Responde SOLO JSON sin markdown:\n{"caso":"situación 2-4 oraciones en Leticia Amazonas","pregunta":"¿Cuál sería la respuesta más apropiada?","opciones":{"A":"...","B":"...","C":"...","D":"..."},"correcta":"A","explicacion":"por qué esa es correcta 2-3 oraciones"}`}],
+      "Eres experto en concursos de mérito CNSC Colombia. Crea preguntas realistas de juicio situacional Inspector II DIAN. Responde SOLO JSON válido sin backticks."
+    );
+    const parsed=JSON.parse(raw.replace(/```json|```/g,"").trim());
+    state.practiceCase={
+      text:parsed.caso+"\n\n**"+parsed.pregunta+"**",
+      options:Object.entries(parsed.opciones).map(([k,v])=>({key:k,text:v})),
+      correct:parsed.correcta,
+      explanation:parsed.explicacion
+    };
+  }catch(e){
+    if(e.message==="No API key") showNeedKey();
+  }
+  state.practiceLoading=false;
+  renderPractice();
+}
+
+// ════════════════════════════════════════════════
+// PLAN
+// ════════════════════════════════════════════════
+function renderPlan(){
+  const tn=todayNum();
+  let html="";
+  [1,2,3].forEach(f=>{
+    html+=`<div class="fase-header" style="background:${FC[f]}">${FL[f]}</div>`;
+    PLAN.filter(d=>d.fase===f).forEach(d=>{
+      const done=state.completed[d.dia];
+      const isToday=d.dia===tn;
+      html+=`<div class="plan-item" style="background:${done?"#e8f5e9":isToday?"#fff9c4":"#fff"};border:${isToday?"2px solid #f9a825":"1px solid #e0e0e0"}">
+        <div class="plan-emoji" style="background:${done?"#43a047":FB[f]}">${done?"✅":d.emoji}</div>
+        <div class="plan-info">
+          <div class="plan-day">DÍA ${d.dia} · ${d.min}min</div>
+          <div class="plan-title">${d.tema}</div>
+        </div>
+        <button class="plan-check" style="border:1.5px solid ${done?"#43a047":"#ccc"};color:${done?"#43a047":"#ccc"}" onclick="toggleDayPlan(${d.dia})">${done?"✓":""}</button>
+      </div>`;
+    });
+    html+="<div style='margin-bottom:16px'></div>";
+  });
+  document.getElementById("view-plan").innerHTML=html;
+}
+
+function toggleDayPlan(n){
+  if(state.completed[n]) delete state.completed[n]; else state.completed[n]=true;
+  save(); updateHeader(); renderPlan();
+  if(state.currentTab==="today") renderToday();
+}
+
+// ════════════════════════════════════════════════
+// PROGRESS
+// ════════════════════════════════════════════════
+function renderProgress(){
+  const tn=todayNum(), dc=doneCount(), p=pct(), s=streak();
+  const gridHtml=PLAN.map(d=>{
+    const done=state.completed[d.dia];
+    const isToday=d.dia===tn;
+    const bg=done?"#43a047":isToday?"#f9a825":d.dia<tn?"#ffccbc":"#e8f5e9";
+    const col=done||isToday?"#fff":"#666";
+    return `<div class="day-cell" style="background:${bg};color:${col};border:${isToday?"2px solid #f57f17":"none"}" title="Día ${d.dia}: ${d.tema}" onclick="toggleDayGrid(${d.dia})">${d.dia}</div>`;
+  }).join("");
+
+  const phaseHtml=[1,2,3].map(f=>{
+    const fd=PLAN.filter(d=>d.fase===f);
+    const fc=fd.filter(d=>state.completed[d.dia]).length;
+    const fp=Math.round(fc/fd.length*100);
+    return `<div class="phase-progress">
+      <div class="phase-meta"><span class="phase-name" style="color:${FC[f]}">${FL[f]}</span><span class="phase-count">${fc}/${fd.length}</span></div>
+      <div class="phase-track"><div class="phase-fill" style="background:${FC[f]};width:${fp}%"></div></div>
+    </div>`;
+  }).join("");
+
+  document.getElementById("view-progress").innerHTML=`
+<div class="stat-grid">
+  <div class="stat-card"><div style="font-size:20px">✅</div><div style="font-size:20px;font-weight:700;color:var(--g1);font-family:'Fraunces',serif">${dc}</div><div style="font-size:9px;color:#888;font-weight:600">Completados</div></div>
+  <div class="stat-card"><div style="font-size:20px">📈</div><div style="font-size:20px;font-weight:700;color:var(--b1);font-family:'Fraunces',serif">${p}%</div><div style="font-size:9px;color:#888;font-weight:600">Avance</div></div>
+  <div class="stat-card"><div style="font-size:20px">🔥</div><div style="font-size:20px;font-weight:700;color:var(--o1);font-family:'Fraunces',serif">${s}d</div><div style="font-size:9px;color:#888;font-weight:600">Racha</div></div>
+</div>
+<div class="map-card">
+  <div class="map-title">Mapa de progreso — 90 días (toca para marcar)</div>
+  <div class="day-grid">${gridHtml}</div>
+  <div class="map-legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#43a047"></div>Completado</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#f9a825"></div>Hoy</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#ffccbc"></div>Pendiente</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#e8f5e9"></div>Futuro</div>
+  </div>
+</div>
+${phaseHtml}`;
+}
+
+function toggleDayGrid(n){
+  if(state.completed[n]) delete state.completed[n]; else state.completed[n]=true;
+  save(); updateHeader(); renderProgress();
+}
+
+// ════════════════════════════════════════════════
+// API KEY
+// ════════════════════════════════════════════════
+function saveApiKey(){
+  const key=document.getElementById("apiKeyInput").value.trim();
+  if(!key.startsWith("sk-")) return alert("La API key debe empezar con 'sk-'");
+  state.apiKey=key; state.hasKey=true; save();
+  document.getElementById("apiModal").style.display="none";
+}
+function skipApiKey(){document.getElementById("apiModal").style.display="none";}
+function showNeedKey(){
+  document.getElementById("apiKeyInput").value=state.apiKey||"";
+  document.getElementById("apiModal").style.display="flex";
+}
+
+// ════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════
+load();
+if(state.hasKey) document.getElementById("apiModal").style.display="none";
+updateHeader();
+renderToday();
+</script>
+</body>
+</html>
